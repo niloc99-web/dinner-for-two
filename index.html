@@ -211,7 +211,7 @@ let homeY=0,lock;
 function go(v,id=null){if(view==='home')homeY=scrollY;closeSheet();view=v;rid=id;draw();scrollTo(0,0);if(v==='recipe')navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});else{lock?.release?.();lock=null}}
 function openSheet(s){sheet=s;q='';cat='All';for(const k in cache)if(k.startsWith('s-'))delete cache[k];$('#sheet').innerHTML=s.k==='low'?`<div class="top"><div><h2 style="margin:0">What’s running low?</h2><p class="mute">Tap it and it goes on your shopping list.</p></div><button data-act="close">Close</button></div><div data-p="low"></div><form data-form="keep"><input id="keep" aria-label="Something you always keep" placeholder="Add something you always keep" autocomplete="off"><button>Add</button></form>`:s.k==='pick'?`<div class="top"><h2 style="margin:0">Pick a dinner</h2><button data-act="close">Close</button></div><div data-p="had"></div><div style="margin-top:12px">${search}</div>${chips(true)}<div data-p="sheet"></div>`:'<div data-p="sheet"></div>';if(!$('#sheet').open)$('#sheet').showModal();$('#sheet').scrollTop=0;draw()}
 function closeSheet(){sheet=null;if($('#sheet').open)$('#sheet').close();if(view==='recipes'){q='';cat='All';frame=''}}
-$('#sheet').addEventListener('close',()=>sheet=null);
+$('#sheet').addEventListener('close',()=>{if(!$('#sheet').open)sheet=null});
 $('#sheet').addEventListener('click',e=>{if(e.target===$('#sheet'))closeSheet()});
 
 /* ---- timers and messages ---- */
