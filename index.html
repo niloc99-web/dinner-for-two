@@ -50,7 +50,7 @@ main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .bar{height:8px;border-radius:8px;background:var(--line);margin:10px 0}.bar span{display:block;height:100%;border-radius:8px;background:var(--sun)}
 nav[hidden]{display:none}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:3}
-nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:680px;margin:auto}
+nav div{display:grid;grid-template-columns:repeat(2,1fr);max-width:680px;margin:auto}
 nav button{border:0;border-radius:0;background:none;min-height:56px;color:var(--mute)}
 nav [aria-current=page]{color:var(--ink);box-shadow:inset 0 4px var(--sun)}
 #dock{position:fixed;inset:auto 0 calc(57px + env(safe-area-inset-bottom));z-index:4}
@@ -62,7 +62,6 @@ dialog::backdrop{background:#0008}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .stack{display:grid;gap:8px;margin-top:14px}.stack button{text-align:left}
 input[type=search]{width:100%}
-#shop{scroll-margin-top:0}
 @media(min-width:1000px){.wide{max-width:1100px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}nav div{max-width:1100px}}
 </style>
 </head>
@@ -205,8 +204,7 @@ function draw(){
  if(dead||ready.size<COLS.length){$('#app').innerHTML=`<header class="sun"><div class="in"><h1>${esc(dead||(late?'Still trying to reach your plan…':'Getting your week…'))}</h1></div></header>`;frame='';return}
  if(frame!==view+(rid||'')){frame=view+(rid||'');cache={};$('#app').innerHTML=FRAME[view]();if($('#q')&&view==='recipes')$('#q').value=q}
  parts($('#app'),'');if($('#snacks')){const low=D.pantry.snacks?.low,any=listed().some(x=>x.snack);$('#snacks').hidden=!low&&!any;$('#snackhint').textContent=low?'You’re low on snacks. Add what you’d like.':'';}tabs();if(sheet)parts($('#sheet'),'s-')}
-function tabs(){const cur=view!=='home'?'recipes':$('#shop')&&$('#shop').getBoundingClientRect().top<innerHeight*.45&&innerWidth<1000?'shop':'home',h=[['home','This week'],['shop','Shopping'],['recipes','Recipes']].map(([k,t])=>`<button data-tab="${k}" ${k===cur?'aria-current="page"':''}>${t}</button>`).join('');if(tabs.h!==h)$('#tabs').innerHTML=tabs.h=h}
-addEventListener('scroll',()=>ready.size===COLS.length&&tabs(),{passive:true});
+function tabs(){const h=[['home','This week'],['recipes','Recipes']].map(([k,t])=>`<button data-tab="${k}" ${(view==='home')===(k==='home')?'aria-current="page"':''}>${t}</button>`).join('');if(tabs.h!==h)$('#tabs').innerHTML=tabs.h=h}
 let homeY=0,lock;
 function go(v,id=null){if(view==='home')homeY=scrollY;closeSheet();view=v;rid=id;draw();scrollTo(0,0);if(v==='recipe')navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});else{lock?.release?.();lock=null}}
 function openSheet(s){sheet=s;q='';cat='All';for(const k in cache)if(k.startsWith('s-'))delete cache[k];$('#sheet').innerHTML=s.k==='low'?`<div class="top"><div><h2 style="margin:0">What’s running low?</h2><p class="mute">Tap it and it goes on your shopping list.</p></div><button data-act="close">Close</button></div><div data-p="low"></div><form data-form="keep"><input id="keep" aria-label="Something you always keep" placeholder="Add something you always keep" autocomplete="off"><button>Add</button></form>`:s.k==='pick'?`<div class="top"><h2 style="margin:0">Pick a dinner</h2><button data-act="close">Close</button></div><div data-p="had"></div><div style="margin-top:12px">${search}</div>${chips(true)}<div data-p="sheet"></div>`:'<div data-p="sheet"></div>';if(!$('#sheet').open)$('#sheet').showModal();$('#sheet').scrollTop=0;draw()}
@@ -226,7 +224,7 @@ let shown=today();setInterval(()=>{if(today()!==shown){shown=today();draw()}},60
 function fill(){cat='All';q='';const f=found(true).filter(([,r])=>r.kcal>=390&&r.protein!=='Vegetarian'&&(!r.time||r.time<=100)),a=f[0],b=f.find(([,r])=>r.protein!==a[1].protein&&r.cuisine!==a[1].cuisine);if(!a||!b)return;const ds=dates().filter(t=>t>=today()&&!food(D.days[t]||OPEN)&&(D.days[t]||OPEN).kind!=='out').slice(0,5),ch={};ds.forEach((t,i)=>{const p=i<Math.ceil(ds.length/2)?a:b;ch[t]={kind:'dinner',recipe:p[0],sides:p[1].sides||[]}});if(ds.length)apply(ch,'Picked two dinners.')}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,t=sheet?.d,cur=D.days[t]||OPEN;
- if(d.tab){if(d.tab==='recipes'){go('recipes')}else{if(view!=='home')go('home');else closeSheet();d.tab==='shop'?$('#shop').scrollIntoView():scrollTo(0,0)}tabs()}
+ if(d.tab){if(d.tab==='recipes'||view!=='home')go(d.tab);else{closeSheet();scrollTo(0,0)}}
  else if(d.recipe)go('recipe',d.recipe);
  else if(d.day)openSheet({k:'day',d:d.day});
  else if(d.off){off+=+d.off;draw()}
